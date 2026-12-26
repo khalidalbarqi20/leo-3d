@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مجسم الحامل الثلاثي والفانوس</title>
+<meta name="claude:search" content="مجسم ثلاثي الأبعاد لحامل حديد من ثلاثة أعمدة تلتقي في الأعلى ويتدلى منها فانوس. يتحكم المستخدم بطول الأعمدة بعد الالتقاء وسمكها وتباعد القواعد وحجم الفانوس، ويشاهد الارتفاعات والمقاسات.">
+<style>
+:root{color-scheme:light;--bg:#fff;--sky:#fff;--ink:#17222d;--mute:#526272;--panel:#fff;--accent:#a8620a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#view,.box{border:1px solid #d5dbe1}
+#lang{display:flex;gap:6px;margin-bottom:8px}
+#lang button{flex:1;padding:8px;border:1px solid #17222d;border-radius:8px;background:#fff;color:#17222d;font:inherit}
+#lang button[aria-pressed=true]{background:#17222d;color:#fff}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,Tahoma,sans-serif}
+main{max-width:760px;margin:auto;padding:12px}
+h1{font-size:20px;margin:0 0 8px}
+#view{height:58vh;min-height:340px;background:var(--sky);border-radius:12px;overflow:hidden;touch-action:none;cursor:grab}
+.box{background:var(--panel);border-radius:12px;padding:12px 14px;margin-top:10px}
+label{display:block;margin:6px 0}
+label b{float:inline-end;color:var(--accent)}
+input{width:100%;accent-color:var(--accent)}
+dl{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin:0}
+dt{color:var(--mute)}dd{margin:0;font-weight:700}
+p{color:var(--mute);margin:8px 0 0;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<a href="index.html" style="color:inherit">⌂ الرئيسية / Home / ہوم</a>
+<div id="lang"><button data-l="0">العربية</button><button data-l="1">English</button><button data-l="2">اردو</button></div>
+<h1 id="h"></h1>
+<div id="view" aria-label="مجسم ثلاثي الأبعاد"></div>
+<p id="hint"></p>
+<div class="box" id="ctl"></div>
+<div class="box"><dl id="out"></dl>
+<p id="note"></p></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const P={e:1,t:10,s:2.6,l:80,c:1};
+const S=[['e','طول العمود بعد الالتقاء',0.2,2.5,0.05,'م'],['t','سمك (قطر) العمود',4,25,0.5,'سم'],['s','المسافة من المركز لكل قاعدة',1,3,0.05,'م'],['l','ارتفاع الفانوس',30,200,5,'سم'],['c','طول سلسلة التعليق',0.1,3,0.05,'م']];
+const $=id=>document.getElementById(id);
+const TX=[
+{h:'الحامل الثلاثي والفانوس',hint:'اسحب للتدوير، وقرّب بإصبعين أو بعجلة الماوس.',note:'كل عمود 6 م: منها 0.5 م مدفونة و5.5 م ظاهرة على طول الميل. الأرقام هندسية تقريبية ولا تشمل حساب الأحمال أو الرياح.',m:'م',cm:'سم',in:'بوصة',err:'تعذر عرض المجسم، والأرقام بالأسفل تعمل.',s:['طول العمود بعد الالتقاء','سمك (قطر) العمود','المسافة من المركز لكل قاعدة','ارتفاع الفانوس','طول سلسلة التعليق'],r:['ارتفاع نقطة الالتقاء','أعلى ارتفاع لرؤوس الأعمدة','الطول من الأرض إلى الالتقاء (على العمود)','مكان اللحام من أسفل العمود','المسافة بين كل قاعدتين','ميل العمود عن الأرض','أسفل الفانوس عن الأرض','عمق الدفن العمودي']},
+{h:'Three-pole lantern stand',hint:'Drag to rotate. Pinch or scroll to zoom.',note:'Each pole is 6 m: 0.5 m buried and 5.5 m exposed, measured along the slope. Figures are approximate geometry and do not include load or wind calculations.',m:'m',cm:'cm',in:'in',err:'The 3D model cannot be shown. The figures below still work.',s:['Pole length above the joint','Pole diameter','Distance from center to each base','Lantern height','Hanging chain length'],r:['Joint height','Height of pole tips','Length from ground to joint (along pole)','Weld point from bottom end of pole','Distance between bases','Pole angle to ground','Lantern bottom above ground','Vertical burial depth']},
+{h:'تین ستونوں والا فانوس اسٹینڈ',hint:'گھمانے کے لیے گھسیٹیں، زوم کے لیے دو انگلیاں یا ماؤس وہیل استعمال کریں۔',note:'ہر ستون 6 میٹر کا ہے: 0.5 میٹر زمین میں دبا ہوا اور 5.5 میٹر باہر (ڈھلوان کے ساتھ)۔ یہ اعداد تقریبی ہیں اور ان میں وزن یا ہوا کا حساب شامل نہیں۔',m:'میٹر',cm:'سینٹی میٹر',in:'انچ',err:'3D ماڈل نہیں دکھایا جا سکتا، نیچے کے اعداد کام کر رہے ہیں۔',s:['جوڑ کے اوپر ستون کی لمبائی','ستون کی موٹائی (قطر)','مرکز سے ہر بنیاد کا فاصلہ','فانوس کی اونچائی','لٹکانے والی زنجیر کی لمبائی'],r:['جوڑ کی اونچائی','ستونوں کے سروں کی اونچائی','زمین سے جوڑ تک لمبائی (ستون پر)','ستون کے نچلے سرے سے ویلڈنگ کا مقام','دو بنیادوں کے درمیان فاصلہ','زمین سے ستون کا زاویہ','زمین سے فانوس کے نچلے حصے کی اونچائی','عمودی دفن گہرائی']}];
+let T=TX[0];const shows=[];
+S.forEach(([k,n,a,b,st,u],x)=>{const l=document.createElement('label');l.innerHTML=`<span></span><b></b><input type="range" min="${a}" max="${b}" step="${st}" value="${P[k]}">`;const i=l.querySelector('input'),v=l.querySelector('b');const show=()=>{l.querySelector('span').textContent=T.s[x];v.textContent=i.value+' '+(u==='م'?T.m:T.cm)+(k==='t'?' = '+(i.value/2.54).toFixed(2)+' '+T.in:'')};shows.push(show);i.oninput=()=>{P[k]=+i.value;show();build()};$('ctl').appendChild(l)});
+function setLang(n){T=TX[n];const d=document.documentElement;d.lang=['ar','en','ur'][n];d.dir=n===1?'ltr':'rtl';['h','hint','note'].forEach(k=>$(k).textContent=T[k]);shows.forEach(f=>f());document.querySelectorAll('#lang button').forEach((b,i)=>b.setAttribute('aria-pressed',i===n));build();size()}
+document.querySelectorAll('#lang button').forEach(b=>b.onclick=()=>setLang(+b.dataset.l));
+
+const view=$('view');
+let R,scene,cam,model=new THREE.Group(),th=0.6,ph=1.38,dist=12;
+const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:.4,roughness:.5},o));
+const steel=M(0x0b0b0b,{metalness:.2,roughness:.45}),gold=M(0xb8862f),glass=M(0xffd27a,{emissive:0xffa829,emissiveIntensity:.9,transparent:true,opacity:.85}),ground=M(0xb8a27e,{metalness:0,transparent:true,opacity:.75});
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+function add(geo,mat,x=0,y=0,z=0){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);model.add(m);return m}
+function rod(a,b,r,mat){const d=b.clone().sub(a),m=add(new THREE.CylinderGeometry(r,r,d.length(),16),mat);m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return m}
+function build(){
+  model.children.forEach(m=>m.geometry&&m.geometry.dispose());model.clear();
+  const a=5.5-P.e,s=Math.min(P.s,a*0.9),h=Math.sqrt(a*a-s*s),r=P.t/200,J=V(0,h,0),feet=[];
+  for(let i=0;i<3;i++){
+    const g=i*Math.PI*2/3,f=V(s*Math.sin(g),0,s*Math.cos(g)),u=J.clone().sub(f).normalize();
+    feet.push(f);
+    rod(f.clone().addScaledVector(u,-0.5),f.clone().addScaledVector(u,5.5),r,steel);
+    add(new THREE.CylinderGeometry(r+.15,r+.15,.04,24),ground,f.x,.02,f.z);
+  }
+  feet.forEach((f,i)=>rod(f.clone().setY(.03),feet[(i+1)%3].clone().setY(.03),.012,gold));
+  add(new THREE.SphereGeometry(r*1.8,20,14),steel,0,h,0);
+  const H=Math.min(P.l/100,h-.2),w=H*.28,chain=Math.max(0.05,Math.min(P.c,h-H-.1)),top=h-chain,mid=top-H/2;
+  rod(J,V(0,top,0),.015,gold);
+  add(new THREE.ConeGeometry(w*1.25,H*.25,6),gold,0,top-H*.125,0);
+  add(new THREE.CylinderGeometry(w,w*.75,H*.6,6),glass,0,top-H*.55,0);
+  for(let i=0;i<6;i++){const g=i*Math.PI/3;rod(V(w*Math.sin(g),top-H*.25,w*Math.cos(g)),V(w*.75*Math.sin(g),top-H*.85,w*.75*Math.cos(g)),H*.012,gold)}
+  add(new THREE.CylinderGeometry(w*.8,w*.45,H*.15,6),gold,0,top-H*.925,0);
+  const light=new THREE.PointLight(0xffb347,1.2,8);light.position.set(0,mid,0);model.add(light);
+  const f=n=>n.toFixed(2)+' '+T.m;
+  const vals=[f(h),f(h*5.5/a),f(a),f(a+.5),f(s*Math.sqrt(3)),(Math.asin(h/a)*180/Math.PI).toFixed(1)+'°',f(top-H),f(.5*h/a)];
+  $('out').innerHTML=vals.map((v,i)=>`<dt>${T.r[i]}</dt><dd>${v}</dd>`).join('');
+  draw();
+}
+function draw(){if(!R)return;cam.position.set(dist*Math.sin(ph)*Math.sin(th),2.8+dist*Math.cos(ph),dist*Math.sin(ph)*Math.cos(th));cam.lookAt(0,2.6,0);R.render(scene,cam)}
+function size(){if(!R)return;const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.fov=w<h?55:42;cam.updateProjectionMatrix();draw()}
+try{
+  R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));view.appendChild(R.domElement);
+  scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(42,1,.1,100);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x554433,.9));
+  const sun=new THREE.DirectionalLight(0xffffff,.6);sun.position.set(4,8,5);scene.add(sun);
+  const g=new THREE.Mesh(new THREE.CircleGeometry(4.5,48),ground);g.rotation.x=-Math.PI/2;scene.add(g,model);
+}catch(err){view.dataset.err=1}
+const pts=new Map();let gap=0;
+const zoom=k=>{dist=Math.min(25,Math.max(4,dist*k));draw()};
+view.onpointerdown=e=>{view.setPointerCapture(e.pointerId);pts.set(e.pointerId,e);gap=0};
+view.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;pts.set(e.pointerId,e);
+  if(pts.size===1){th-=(e.clientX-o.clientX)*.008;ph=Math.min(1.75,Math.max(.15,ph-(e.clientY-o.clientY)*.006));draw()}
+  else{const [a,b]=[...pts.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(gap&&d)zoom(gap/d);gap=d}};
+view.onpointerup=view.onpointercancel=e=>{pts.delete(e.pointerId);gap=0};
+view.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.08:.93)},{passive:false});
+addEventListener('resize',size);
+setLang(0);if(view.dataset.err)view.textContent=T.err;
+</script>
+</body>
+</html>
